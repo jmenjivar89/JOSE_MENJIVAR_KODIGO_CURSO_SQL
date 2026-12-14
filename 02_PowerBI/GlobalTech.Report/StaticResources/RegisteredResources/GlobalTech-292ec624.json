@@ -1,0 +1,21 @@
+{
+  "name": "GlobalTech Sales Analytics",
+  "dataColors": [
+    "#176B87",
+    "#17A398",
+    "#FFB45B",
+    "#49658A",
+    "#8D78B2",
+    "#C76965",
+    "#87B5C5",
+    "#476C65",
+    "#C8A36A",
+    "#798A9C"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#22364A",
+  "tableAccent": "#176B87",
+  "good": "#148776",
+  "neutral": "#C98E37",
+  "bad": "#B95353"
+}
