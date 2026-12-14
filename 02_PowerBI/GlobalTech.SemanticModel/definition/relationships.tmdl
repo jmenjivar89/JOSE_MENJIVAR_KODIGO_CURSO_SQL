@@ -1,0 +1,20 @@
+relationship 60b13268-bc8d-467c-9533-a548f48f3c04
+	fromColumn: FactVentas.FechaKey
+	toColumn: DimFecha.FechaKey
+
+relationship 16b2a661-2380-4e91-88b9-aeaa96a51950
+	fromColumn: FactVentas.ProductoKey
+	toColumn: DimProducto.ProductoKey
+
+relationship 1f10c1f7-6003-4d49-a114-20269f148a14
+	fromColumn: FactVentas.ClienteKey
+	toColumn: DimCliente.ClienteKey
+
+relationship b12cc033-9376-4c71-ac2f-a8713d011ca6
+	fromColumn: FactVentas.SucursalKey
+	toColumn: DimSucursal.SucursalKey
+
+relationship 8fa257cc-d203-453f-aebd-b669006545c0
+	fromColumn: FactVentas.VendedorKey
+	toColumn: DimVendedor.VendedorKey
+

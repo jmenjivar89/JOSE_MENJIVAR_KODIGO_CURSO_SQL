@@ -1,0 +1,48 @@
+table DimProducto
+	lineageTag: c4015111-d7a8-43d2-a120-859900d7cc00
+
+	column ProductoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4a6d9829-0706-484b-9c14-ea4aef637033
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+	column ProductoID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 075adc8e-2904-4604-a49b-3e1dd8e498b2
+		summarizeBy: none
+		sourceColumn: ProductoID
+
+	column Nombre
+		dataType: string
+		lineageTag: dc29f431-0e75-467b-8e7a-22638a63ab0e
+		summarizeBy: none
+		sourceColumn: Nombre
+
+	column Categoria
+		dataType: string
+		lineageTag: 76fd020e-2f91-48bb-9f94-053097d8a4dc
+		summarizeBy: none
+		sourceColumn: Categoria
+
+	column Marca
+		dataType: string
+		lineageTag: ddefbd54-b31e-4ac3-970f-5110cfdf4a30
+		summarizeBy: none
+		sourceColumn: Marca
+
+	partition DimProducto = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="DimProducto"]}[Data]
+				in
+				    Datos
+
+	annotation PBI_ResultType = Table
+

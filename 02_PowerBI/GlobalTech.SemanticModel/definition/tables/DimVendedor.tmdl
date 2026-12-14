@@ -1,0 +1,42 @@
+table DimVendedor
+	lineageTag: 65a0dd8f-4afa-4a42-9ea4-fcf3ce847dbb
+
+	column VendedorKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8860f0ff-3c57-44a3-8af1-411293b53a46
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+	column VendedorID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9ea7e773-c67f-4b5a-ab48-e1be9f0c2cfb
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+	column Nombre
+		dataType: string
+		lineageTag: 559fcf0c-0371-48fb-810c-849a8aaa4571
+		summarizeBy: none
+		sourceColumn: Nombre
+
+	column Equipo
+		dataType: string
+		lineageTag: eaaf1074-d098-4429-9d4b-844ba8f53a31
+		summarizeBy: none
+		sourceColumn: Equipo
+
+	partition DimVendedor = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="DimVendedor"]}[Data]
+				in
+				    Datos
+
+	annotation PBI_ResultType = Table
+

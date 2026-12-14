@@ -1,0 +1,242 @@
+table FactVentas
+	lineageTag: fbfa629c-8d7e-4aa2-845a-d8c8d8ceaf9b
+
+	/// Ventas de líneas completadas, en USD.
+	measure 'Ingresos Totales' = SUM(FactVentas[IngresoTotal])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 01 Indicadores
+		lineageTag: 4ad9b9e8-b779-4a24-92c8-e07added62f6
+
+	/// Ingresos menos costo directo, en USD.
+	measure 'Margen Bruto' = SUM(FactVentas[Margen])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 01 Indicadores
+		lineageTag: f9a51f0a-a350-4424-b352-852719ab9dc0
+
+	/// Margen dividido por ingresos.
+	measure 'Rentabilidad %' = DIVIDE([Margen Bruto], [Ingresos Totales])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 01 Indicadores
+		lineageTag: 0dfcf44e-829e-4120-a855-38165990fba4
+
+	/// Pedidos distintos dentro del filtro.
+	measure Pedidos = DISTINCTCOUNT(FactVentas[PedidoID])
+		formatString: #,0
+		displayFolder: 02 Operación
+		lineageTag: e6ae3796-f0e7-44c9-b68b-44ae01747303
+
+	/// Ingreso de las líneas filtradas por pedido distinto.
+	measure 'Ticket Promedio' = DIVIDE([Ingresos Totales], [Pedidos])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 01 Indicadores
+		lineageTag: 08ace6ab-6a71-4ed5-9e4f-600936e27341
+
+	/// Costo directo de ventas.
+	measure 'Costos Totales' = SUM(FactVentas[CostoTotal])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 02 Operación
+		lineageTag: 3aa8623d-7b1d-4593-882b-c42e1fcd94f7
+
+	/// Cantidad de unidades.
+	measure 'Unidades Vendidas' = SUM(FactVentas[Cantidad])
+		formatString: #,0
+		displayFolder: 02 Operación
+		lineageTag: e7e06a3c-5c91-4345-8926-4d6de3b88e68
+
+	/// Líneas completadas aceptadas por el ETL.
+	measure 'Lineas Vendidas' = COUNTROWS(FactVentas)
+		formatString: #,0
+		displayFolder: 02 Operación
+		lineageTag: c991a58c-be82-4014-9728-e35e58c015ab
+
+	/// Clientes conocidos con al menos una línea en contexto.
+	measure 'Clientes con Compra' = CALCULATE(DISTINCTCOUNT(FactVentas[ClienteKey]), KEEPFILTERS(DimCliente[ClienteID] <> 0))
+		formatString: #,0
+		displayFolder: 02 Operación
+		lineageTag: 6ec42cfc-6440-490c-bd88-10acb7e27dcf
+
+	/// Acumulado anual según contexto.
+	measure 'Ingresos YTD' = TOTALYTD([Ingresos Totales], DimFecha[Fecha])
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 03 Tiempo
+		lineageTag: c45061ee-8b31-40c2-a56e-cd0dbc20b640
+
+	/// Ingresos del período desplazado un mes.
+	measure 'Ingresos Mes Anterior' = CALCULATE([Ingresos Totales], DATEADD(DimFecha[Fecha], -1, MONTH))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 03 Tiempo
+		lineageTag: ac3eecf1-9602-4257-aeb6-f02bc2457bcb
+
+	/// Ingresos del mismo período del año anterior.
+	measure 'Ingresos Año Anterior' = CALCULATE([Ingresos Totales], SAMEPERIODLASTYEAR(DimFecha[Fecha]))
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		displayFolder: 03 Tiempo
+		lineageTag: 16c095df-f5df-4378-868e-77875b550ca1
+
+	/// Variación respecto al mes anterior.
+	measure 'Crecimiento Mensual %' = DIVIDE([Ingresos Totales] - [Ingresos Mes Anterior], [Ingresos Mes Anterior])
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 03 Tiempo
+		lineageTag: f7008429-7e6c-4fc5-b00c-56a658b7b2ed
+
+	/// Participación sobre categorías seleccionadas.
+	measure 'Participación Categoría %' = DIVIDE([Ingresos Totales], CALCULATE([Ingresos Totales], ALLSELECTED(DimProducto[Categoria])))
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 04 Ranking
+		lineageTag: 466202b3-0c3a-4efd-af99-16cd86cae5eb
+
+	/// Ranking por ingresos dentro de selección.
+	measure 'Ranking Categoría' = RANKX(ALLSELECTED(DimProducto[Categoria]), [Ingresos Totales], , DESC, DENSE)
+		formatString: #,0
+		displayFolder: 04 Ranking
+		lineageTag: a35b7a25-5cba-4be2-bef3-c6d7cb3ca493
+
+	/// Unidades entre pedidos distintos.
+	measure 'Unidades por Pedido' = DIVIDE([Unidades Vendidas], [Pedidos])
+		formatString: 0.00
+		displayFolder: 02 Operación
+		lineageTag: 322d57b9-2ed3-4351-b569-290af40a2c83
+
+	column VentaKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4922433f-23f1-4f03-9f48-f6f83fa85e60
+		summarizeBy: none
+		sourceColumn: VentaKey
+
+	column SourceRowId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cf9bb7c7-8955-4c35-b8a2-d8a74bcf5bee
+		summarizeBy: none
+		sourceColumn: SourceRowId
+
+	column PedidoID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f946d979-cf63-4b02-9218-95457a2622cd
+		summarizeBy: none
+		sourceColumn: PedidoID
+
+	column Linea
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: af54a8f0-2bfe-4eaf-822f-9838fcf7135c
+		summarizeBy: none
+		sourceColumn: Linea
+
+	column FechaKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 448916a7-7aed-4fa8-ab21-3d5216c9a28d
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column ProductoKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cfbb9a1a-434a-4520-ab9a-1f1ac36b3ad4
+		summarizeBy: none
+		sourceColumn: ProductoKey
+
+	column ClienteKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d53af906-7a9a-4946-9030-e34fe935ce54
+		summarizeBy: none
+		sourceColumn: ClienteKey
+
+	column SucursalKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fe9c9046-b856-4ece-a3ee-0d5cfc0505d6
+		summarizeBy: none
+		sourceColumn: SucursalKey
+
+	column VendedorKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab5f02a8-27a2-419d-bd29-55b7f42ec811
+		summarizeBy: none
+		sourceColumn: VendedorKey
+
+	column Cantidad
+		dataType: int64
+		formatString: 0
+		lineageTag: 9f729248-fc25-49d2-9768-cdd365f291a2
+		summarizeBy: none
+		sourceColumn: Cantidad
+
+	column PrecioUnitario
+		dataType: double
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		lineageTag: e1d8a483-a595-4199-8f58-0fab37947fdb
+		summarizeBy: sum
+		sourceColumn: PrecioUnitario
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostoUnitario
+		dataType: double
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		lineageTag: f681347b-d6cf-44ff-8c7c-49222816642a
+		summarizeBy: sum
+		sourceColumn: CostoUnitario
+
+		annotation SummarizationSetBy = Automatic
+
+	column IngresoTotal
+		dataType: double
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		lineageTag: 33c357a1-15e4-466b-a105-35b4db755a0c
+		summarizeBy: sum
+		sourceColumn: IngresoTotal
+
+		annotation SummarizationSetBy = Automatic
+
+	column CostoTotal
+		dataType: double
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		lineageTag: 15f67d79-3d63-48b9-953b-4a69414ed20f
+		summarizeBy: sum
+		sourceColumn: CostoTotal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Margen
+		dataType: double
+		formatString: "$"#,0.00;("$"#,0.00);"$"0.00
+		lineageTag: eded1219-8470-4fcd-b521-fab2966b259c
+		summarizeBy: sum
+		sourceColumn: Margen
+
+		annotation SummarizationSetBy = Automatic
+
+	column CargadoUTC
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-MM-dd HH:mm:ss
+		lineageTag: 06620216-4091-4cc7-9ffc-9828f90080a8
+		summarizeBy: none
+		sourceColumn: CargadoUTC
+
+	partition FactVentas = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="FactVentas"]}[Data]
+				in
+				    Datos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,42 @@
+table DimCliente
+	lineageTag: 11064431-1578-48e4-97b2-a34914ada64c
+
+	column ClienteKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5175ebfb-7d6d-4f14-a349-3e33f25c4eb6
+		summarizeBy: none
+		sourceColumn: ClienteKey
+
+	column ClienteID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a3419dc7-a041-48e2-be59-fd6d73e827ba
+		summarizeBy: none
+		sourceColumn: ClienteID
+
+	column Nombre
+		dataType: string
+		lineageTag: aca3eb76-12be-4243-a445-2b94827f56b0
+		summarizeBy: none
+		sourceColumn: Nombre
+
+	column Segmento
+		dataType: string
+		lineageTag: 03320b02-50f6-4983-8660-3a765d285007
+		summarizeBy: none
+		sourceColumn: Segmento
+
+	partition DimCliente = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="DimCliente"]}[Data]
+				in
+				    Datos
+
+	annotation PBI_ResultType = Table
+

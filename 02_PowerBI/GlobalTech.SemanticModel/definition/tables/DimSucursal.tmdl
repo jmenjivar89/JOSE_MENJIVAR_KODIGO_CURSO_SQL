@@ -1,0 +1,42 @@
+table DimSucursal
+	lineageTag: a13db6a5-85d5-40e4-a7e9-e1d238db80de
+
+	column SucursalKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4496f49b-3497-4974-a95b-b74f7d290470
+		summarizeBy: none
+		sourceColumn: SucursalKey
+
+	column SucursalID
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c8a24597-a9a6-4fc4-9a91-3e0bc22cef85
+		summarizeBy: none
+		sourceColumn: SucursalID
+
+	column Nombre
+		dataType: string
+		lineageTag: 3bb7fa9e-259f-4d5e-ad71-6bea0bde87d8
+		summarizeBy: none
+		sourceColumn: Nombre
+
+	column Region
+		dataType: string
+		lineageTag: f1535cbc-8b99-4ea2-ab61-2380419d21c8
+		summarizeBy: none
+		sourceColumn: Region
+
+	partition DimSucursal = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="DimSucursal"]}[Data]
+				in
+				    Datos
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,77 @@
+table DimFecha
+	lineageTag: dfd01691-44b3-4c17-9918-773ae8bb8d83
+	dataCategory: Time
+
+	column FechaKey
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 91f86944-d48e-42a4-b7f1-0e1515a94730
+		summarizeBy: none
+		sourceColumn: FechaKey
+
+	column Fecha
+		dataType: dateTime
+		isKey
+		formatString: yyyy-MM-dd
+		lineageTag: fe6e52ca-3609-4c02-9285-4a85dd9fbe25
+		summarizeBy: none
+		sourceColumn: Fecha
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Anio
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c9eb191-d020-4a58-8041-4865bd3abe1b
+		summarizeBy: none
+		sourceColumn: Anio
+
+	column Mes
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a21a1aa-6284-40d3-a736-4865d82778cb
+		summarizeBy: none
+		sourceColumn: Mes
+
+	column Trimestre
+		dataType: int64
+		formatString: 0
+		lineageTag: a0374994-54d7-40b6-a905-99083992e4f2
+		summarizeBy: none
+		sourceColumn: Trimestre
+
+	column AnioMes
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c5127ac-4d5f-4030-b462-fc42d5eab67f
+		summarizeBy: none
+		sourceColumn: AnioMes
+
+	column InicioMes
+		dataType: dateTime
+		formatString: yyyy-MM
+		lineageTag: 739451e6-b447-4054-aa18-cf62decac8a6
+		summarizeBy: none
+		sourceColumn: InicioMes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Periodo
+		dataType: string
+		lineageTag: 4c160bec-69be-4683-9d7d-9e820a93763c
+		summarizeBy: none
+		sourceColumn: Periodo
+
+	partition DimFecha = m
+		mode: import
+		source =
+				let
+				    Origen = Sql.Database("sql5106.site4now.net", "db_acd048_jose", [CreateNavigationProperties=false, CommandTimeout=#duration(0,0,10,0)]),
+				    Datos = Origen{[Schema="GlobalTech_DW", Item="DimFecha"]}[Data],
+				    Periodo = Table.AddColumn(Datos, "Periodo", each Date.ToText(Date.From([InicioMes]), "yyyy-MM", "en-US"), type text)
+				in
+				    Periodo
+
+	annotation PBI_ResultType = Table
+
